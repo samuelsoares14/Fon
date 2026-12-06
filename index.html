@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle Financeiro Pessoal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div class="header-container">
+      <div class="brand-box">
+        <div class="brand-icon">
+          <svg class="icon-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Finanças PRO</h1>
+          <p class="brand-subtitle">Controle Pessoal & Reservas</p>
+        </div>
+      </div>
+
+      <button id="themeToggle" type="button" class="theme-btn" aria-label="Alternar tema">
+        <svg id="sunIcon" class="icon-sm hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        <svg id="moonIcon" class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+      </button>
+    </div>
+
+    <!-- ABAS DE NAVEGAÇÃO -->
+    <nav class="tabs-nav">
+      <button onclick="switchTab('dashboard')" id="tab-dashboard" type="button" class="tab-btn active">
+        Dashboard
+      </button>
+      <button onclick="switchTab('transactions')" id="tab-transactions" type="button" class="tab-btn">
+        Lançamentos
+      </button>
+      <button onclick="switchTab('bills')" id="tab-bills" type="button" class="tab-btn">
+        Contas
+        <span id="badgePendingBills" class="badge-count hidden">0</span>
+      </button>
+      <button onclick="switchTab('vaults')" id="tab-vaults" type="button" class="tab-btn">
+        Dinheiro Guardado
+      </button>
+    </nav>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="main-container">
+
+    <!-- RESUMO KPI CARDS -->
+    <div class="summary-toolbar">
+      <label for="monthFilter">Resumo do mês</label>
+      <input id="monthFilter" type="month" class="form-control" aria-label="Selecionar mês do resumo">
+    </div>
+    <div class="kpi-grid">
+      <div class="card kpi-card">
+        <span class="kpi-label">Saldo Livre</span>
+        <div class="kpi-value" id="kpiFreeBalance">R$ 0,00</div>
+        <span class="kpi-sub">Disponível para uso</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label text-green">Entradas do Mês</span>
+        <div class="kpi-value text-green" id="kpiIncomes">R$ 0,00</div>
+        <span class="kpi-sub">Receitas confirmadas</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label text-red">Saídas do Mês</span>
+        <div class="kpi-value text-red" id="kpiExpenses">R$ 0,00</div>
+        <span class="kpi-sub">Gastos efetuados</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label text-blue">Dinheiro Guardado</span>
+        <div class="kpi-value text-blue" id="kpiSaved">R$ 0,00</div>
+        <span class="kpi-sub">Em caixinhas / reservas</span>
+      </div>
+    </div>
+
+    <!-- PAINEL ALERTA VENCIMENTOS PRÓXIMOS -->
+    <div id="alertSection" class="alert-banner hidden">
+      <div class="alert-content">
+        <div class="alert-icon">
+          <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div>
+          <h4 class="alert-title">Atenção a Contas Pendentes!</h4>
+          <p class="alert-text" id="alertMessage">Você possui contas com vencimento próximo ou em atraso.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 1: DASHBOARD VISÃO GERAL -->
+    <section id="sec-dashboard" class="section-stack">
+      <div class="dashboard-grid">
+        <div class="card dashboard-main">
+          <div class="card-header-row">
+            <h3 class="card-title">Últimas Movimentações</h3>
+            <button onclick="switchTab('transactions')" type="button" class="link-btn">Ver todas</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Descrição</th>
+                  <th>Data</th>
+                  <th>Categoria</th>
+                  <th class="text-right">Valor</th>
+                </tr>
+              </thead>
+              <tbody id="recentTransactionsTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title mb-md">Reservas Rápidas</h3>
+          <div id="dashVaultsSummary" class="vaults-summary-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: LANÇAMENTOS (ENTRADAS E SAÍDAS) -->
+    <section id="sec-transactions" class="section-stack hidden">
+      <div class="card">
+        <h3 class="card-title mb-md">Novo Lançamento</h3>
+        <form id="txForm" onsubmit="handleAddTransaction(event)" class="form-grid-tx">
+          <div class="form-group">
+            <label for="txType">Tipo</label>
+            <select id="txType" class="form-control">
+              <option value="entrada">Entrada (+)</option>
+              <option value="saida">Saída (-)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="txDesc">Descrição</label>
+            <input type="text" id="txDesc" required placeholder="Ex: Mercado, Salário" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="txAmount">Valor (R$)</label>
+            <input type="number" min="0.01" step="0.01" id="txAmount" required placeholder="0,00" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="txDate">Data</label>
+            <input type="date" id="txDate" required class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="txCategory">Categoria</label>
+            <select id="txCategory" class="form-control">
+              <option value="Alimentação">Alimentação</option>
+              <option value="Moradia">Moradia</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Salário">Salário</option>
+              <option value="Lazer">Lazer</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="txPayment">Forma de pagamento/recebimento</label>
+            <select id="txPayment" class="form-control">
+              <option value="PIX">PIX</option>
+              <option value="Cartão de crédito">Cartão de crédito</option>
+              <option value="Cartão de débito">Cartão de débito</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Boleto">Boleto</option>
+              <option value="Transferência">Transferência</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+          <div class="form-action">
+            <button type="submit" class="btn-primary w-full">Adicionar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title mb-md">Histórico Completo</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th>Data</th>
+                <th>Forma</th>
+                <th class="text-right">Valor</th>
+                <th class="text-center">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="fullTransactionsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: CONTAS A PAGAR -->
+    <section id="sec-bills" class="section-stack hidden">
+      <div class="card">
+        <h3 class="card-title mb-md">Cadastrar Conta a Pagar / Receber</h3>
+        <form id="billForm" onsubmit="handleAddBill(event)" class="form-grid-bills">
+          <div class="form-group">
+            <label for="billType">Tipo</label>
+            <select id="billType" class="form-control">
+              <option value="payable">A pagar</option>
+              <option value="receivable">A receber</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="billDesc">Descrição</label>
+            <input type="text" id="billDesc" required placeholder="Ex: Conta de Luz, Aluguel" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="billAmount">Valor (R$)</label>
+            <input type="number" min="0.01" step="0.01" id="billAmount" required placeholder="0,00" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="billDueDate">Vencimento</label>
+            <input type="date" id="billDueDate" required class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="billCategory">Categoria</label>
+            <select id="billCategory" class="form-control">
+              <option value="Moradia">Moradia</option>
+              <option value="Contas Fixas">Contas Fixas</option>
+              <option value="Cartão de Crédito">Cartão de Crédito</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="billPayment">Forma de pagamento/recebimento</label>
+            <select id="billPayment" class="form-control">
+              <option value="PIX">PIX</option>
+              <option value="Cartão de crédito">Cartão de crédito</option>
+              <option value="Cartão de débito">Cartão de débito</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Boleto">Boleto</option>
+              <option value="Transferência">Transferência</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+          <div class="form-action">
+            <button type="submit" class="btn-primary w-full">Agendar Conta</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title mb-md">Contas Agendadas</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Status</th>
+                <th>Descrição</th>
+                <th>Vencimento</th>
+                <th>Forma</th>
+                <th>Valor</th>
+                <th class="text-center">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="billsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: DINHEIRO GUARDADO (CAIXINHAS) -->
+    <section id="sec-vaults" class="section-stack hidden">
+      <div class="card">
+        <h3 class="card-title mb-md">Nova Caixinha / Meta</h3>
+        <form id="vaultForm" onsubmit="handleAddVault(event)" class="form-grid-vaults">
+          <div class="form-group">
+            <label for="vaultName">Nome da Caixinha</label>
+            <input type="text" id="vaultName" required placeholder="Ex: Reserva de Emergência, Viagem" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="vaultTarget">Meta Desejada (R$)</label>
+            <input type="number" min="0" step="0.01" id="vaultTarget" placeholder="Ex: 5000 (Opcional)" class="form-control">
+          </div>
+          <div class="form-action">
+            <button type="submit" class="btn-primary w-full">Criar Caixinha</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="vaultsGrid" class="vaults-grid"></div>
+      <div class="card vault-history">
+        <h3 class="card-title mb-md">Histórico de aportes e resgates</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Movimento</th><th>Reserva</th><th>Data</th><th>Descrição</th><th class="text-right">Valor</th></tr></thead>
+            <tbody id="vaultMovementsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE APORTE/RESGATE CAIXINHA -->
+  <div id="vaultModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="modalVaultTitle" class="modal-title">Movimentar Caixinha</h3>
+      <p class="modal-desc">Escolha se deseja guardar mais dinheiro ou resgatar para seu saldo livre.</p>
+
+      <div class="modal-fields">
+        <div class="form-group">
+          <label for="modalOpType">Operação</label>
+          <select id="modalOpType" class="form-control">
+            <option value="deposit">Guardar (Aporte)</option>
+            <option value="withdraw">Resgatar (Saída)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="modalOpAmount">Valor (R$)</label>
+          <input type="number" min="0.01" step="0.01" id="modalOpAmount" placeholder="0,00" class="form-control">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button onclick="closeVaultModal()" type="button" class="btn-secondary w-half">Cancelar</button>
+        <button onclick="executeVaultOperation()" type="button" class="btn-primary w-half">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
